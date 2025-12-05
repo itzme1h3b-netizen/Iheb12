@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Access - Iheb Luv V3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #00ff00;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-screen {
+            background-color: #000;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 40px;
+            width: 500px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff00, transparent);
+            animation: scan 3s infinite;
+        }
+        
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #ff00ff;
+            font-size: 24px;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #00ffff;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .logo {
+            color: #ff9900;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+        
+        .input-group {
+            margin: 25px 0;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ff00;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: #001100;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        .login-btn {
+            background-color: #003300;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 12px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .login-btn:hover {
+            background-color: #005500;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+        
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .hint {
+            color: #666;
+            font-size: 12px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .error {
+            color: #ff3366;
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+        
+        .blink {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        .terminal {
+            background-color: #000;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            position: relative;
+            display: none;
+        }
+        
+        .terminal-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #00ff00;
+        }
+        
+        .terminal-header h1 {
+            color: #ff00ff;
+            font-size: 24px;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+        
+        .status-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #00ffff;
+        }
+        
+        .message-line {
+            padding: 8px 0;
+            border-bottom: 1px dashed #003300;
+            animation: fadeIn 0.5s forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .lang {
+            color: #ffff00;
+            display: inline-block;
+            width: 120px;
+        }
+        
+        .message {
+            color: #00ff00;
+        }
+        
+        .heart {
+            color: #ff3366;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .binary {
+            background-color: #001100;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 3px solid #00ff00;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: #00ff00;
+            animation: blink 0.8s infinite;
+        }
+        
+        .ascii-art {
+            color: #ff9900;
+            font-family: monospace;
+            white-space: pre;
+            margin: 20px 0;
+            font-size: 10px;
+            text-align: center;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #330000;
+            color: #ff3366;
+            border: 1px solid #ff3366;
+            padding: 5px 15px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .logout-btn:hover {
+            background: #550000;
+        }
+        
+        .access-log {
+            background-color: #001100;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 12px;
+            border-left: 3px solid #00ffff;
+        }
+        
+        .hidden-message {
+            background-color: #1a0033;
+            border: 2px solid #9933ff;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px #9933ff; }
+            to { box-shadow: 0 0 30px #ff00ff; }
+        }
+        
+        .hidden-message h3 {
+            color: #ff66ff;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .hidden-message p {
+            color: #cc99ff;
+            font-size: 18px;
+            font-style: italic;
+        }
+        
+        .create-message {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .message-input {
+            width: 300px;
+            margin: 10px auto;
+            padding: 10px;
+            background-color: #002200;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            font-size: 14px;
+        }
+        
+        .create-btn {
+            background-color: #003333;
+            color: #00ffff;
+            border: 1px solid #00ffff;
+            padding: 8px 20px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .create-btn:hover {
+            background-color: #005555;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        
+        .secret-key {
+            color: #ff9900;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="header">
+            <h1>HEART_OS v2.0</h1>
+            <div class="subtitle">Zaineb Heart Access System</div>
+            <div class="logo">[ ZAINEB ACCESS PROTOCOL ]</div>
+        </div>
+        
+        <div class="input-group">
+            <label for="username">USERNAME:</label>
+            <input type="text" id="username" placeholder="Enter username..." autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <label for="password">PASSWORD:</label>
+            <input type="password" id="password" placeholder="Enter password..." autocomplete="off">
+        </div>
+        
+        <button class="login-btn" onclick="login()">
+            <span class="blink">▶</span> ACCESS SYSTEM <span class="blink">◀</span>
+        </button>
+        
+        <div class="error" id="errorMessage"></div>
+        
+        <div class="hint">
+            System Hint: The username holds the key, the password holds the heart.
+        </div>
+    </div>
+
+    <!-- Main Terminal (Hidden Initially) -->
+    <div class="terminal" id="terminal">
+        <button class="logout-btn" onclick="logout()">LOGOUT</button>
+        
+        <div class="terminal-header">
+            <h1>❤️ ENCRYPTED TRANSMISSION FOR <span id="userDisplay"></span> ❤️</h1>
+        </div>
+        
+        <div class="status-line">
+            <span>USER: <span id="loggedUser"></span></span>
+            <span>SYSTEM: Ihev LUV v3.0</span>
+            <span>STATUS: <span class="blink">ACTIVE</span></span>
+        </div>
+        
+        <div class="status-line">
+            <span>TARGET: ZAINEB ABDELLI</span>
+            <span>PROTOCOL: LOVE_ENCRYPTION</span>
+            <span>PRIORITY: HIGHEST</span>
+        </div>
+        
+        <div class="access-log">
+            > Last successful login: RIGHT NOW<br>
+            > Authentication: BIOMETRIC + EMOTIONAL VERIFICATION<br>
+            > Security clearance: MAXIMUM HEART LEVEL
+        </div>
+        
+        <!-- Create Message Section -->
+        <div class="create-message">
+            <div>> Create a secret message:</div>
+            <input type="text" id="secretMessage" class="message-input" placeholder="Type your secret message here..." autocomplete="off">
+            <br>
+            <button class="create-btn" onclick="checkSecretMessage()">
+                <span class="blink">🔐</span> ENCRYPT & DECODE <span class="blink">🔓</span>
+            </button>
+            <div class="secret-key">Hint: Try typing "IhebZaineb"</div>
+        </div>
+        
+        <!-- Hidden Message Container -->
+        <div class="hidden-message" id="hiddenMessage">
+            <h3>✨ SECRET MESSAGE UNLOCKED ✨</h3>
+            <p>"The best thing to hold onto in life is each other."</p>
+            <div style="margin-top: 15px; color: #ffcc00; font-size: 14px;">
+                - Audrey Hepburn
+            </div>
+            <div style="margin-top: 10px; color: #66ff66; font-size: 12px;">
+                Decryption successful! This message appears only for you two ❤️
+            </div>
+        </div>
+        
+        <br>
+        <div>> Initializing multi-linguistic payload...</div>
+        <div>> Decryption in progress...</div>
+        <br>
+        
+        <div id="messages-container">
+            <!-- Messages will be inserted here by JavaScript -->
+        </div>
+        
+        <br>
+        <div class="binary">
+            01001001 01001000 01000101 01000010 01011010 01000001 01001001 01001110<br>
+            01000101 01000010 00100000 00101101 00100000 01010100 01001000 01000101<br>
+            00100000 01000010 01000101 01010011 01010100 00100000 01000011 01001111<br>
+            01001101 01000010 01001001 01001110 01000001 01010100 01001001 01001111<br>
+            01001110 00100000 00111100 00110011 00100000 00100000 00100000 00100000
+        </div>
+        
+        <div>> Translation: IHEBZAINEB - THE BEST COMBINATION &lt;3</div>
+        <br>
+        
+        <div class="ascii-art">
+        </div>
+        
+        <div class="footer">
+            <span class="heart">❤️</span> ACCESS GRANTED - WELCOME BACK, <span id="welcomeUser"></span> 
+            <span class="heart">❤️</span><br>
+            <span style="font-size: 12px;">[ Last Login: NOW | Session: PERMANENT | Heart Rate: ELEVATED ]</span>
+            <br><br>
+            <div class="cursor"></div>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_USERNAME = "Zaineb";
+        const CORRECT_PASSWORD = "Nhebek";
+        const SECRET_CODE = "IhebZaineb";
+        let loginAttempts = 0;
+        
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Reset error
+            errorMessage.textContent = '';
+            
+            if (!username || !password) {
+                errorMessage.textContent = 'Error: Both fields are required!';
+                return;
+            }
+            
+            if (username.toLowerCase() === CORRECT_USERNAME.toLowerCase() && 
+                password.toLowerCase() === CORRECT_PASSWORD.toLowerCase()) {
+                // Success! Show terminal
+                errorMessage.textContent = '';
+                errorMessage.style.color = '#00ff00';
+                errorMessage.textContent = '✓ Access granted! Authenticating...';
+                
+                // Show success animation
+                document.getElementById('loginScreen').style.borderColor = '#00ff00';
+                document.getElementById('loginScreen').style.boxShadow = '0 0 40px rgba(0, 255, 0, 0.7)';
+                
+                // Play access sound effect
+                playAccessSound();
+                
+                // Transition to terminal after delay
+                setTimeout(() => {
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('terminal').style.display = 'block';
+                    
+                    // Display username in terminal
+                    const displayName = username.charAt(0).toUpperCase() + username.slice(1).toLowerCase();
+                    document.getElementById('userDisplay').textContent = displayName;
+                    document.getElementById('loggedUser').textContent = displayName;
+                    document.getElementById('welcomeUser').textContent = displayName;
+                    
+                    // Start the message display
+                    displayMessages();
+                    
+                    // Focus on secret message input
+                    setTimeout(() => {
+                        document.getElementById('secretMessage').focus();
+                    }, 500);
+                }, 1500);
+                
+            } else {
+                // Failure
+                loginAttempts++;
+                errorMessage.style.color = '#ff3366';
+                document.getElementById('loginScreen').style.borderColor = '#ff3366';
+                document.getElementById('loginScreen').style.boxShadow = '0 0 40px rgba(255, 51, 102, 0.7)';
+                
+                // Play error sound
+                playErrorSound();
+                
+                if (loginAttempts >= 3) {
+                    errorMessage.textContent = '⚠️ Maximum attempts exceeded! System locked for 5 seconds.';
+                    document.getElementById('loginScreen').style.pointerEvents = 'none';
+                    
+                    setTimeout(() => {
+                        document.getElementById('loginScreen').style.pointerEvents = 'auto';
+                        document.getElementById('loginScreen').style.borderColor = '#00ff00';
+                        document.getElementById('loginScreen').style.boxShadow = '0 0 30px rgba(0, 255, 0, 0.3)';
+                        errorMessage.textContent = '';
+                        loginAttempts = 0;
+                    }, 5000);
+                } else {
+                    errorMessage.textContent = `✗ Access denied! Invalid credentials. Attempt ${loginAttempts}/3`;
+                }
+            }
+        }
+        
+        function checkSecretMessage() {
+            const secretMessage = document.getElementById('secretMessage').value.trim();
+            const hiddenMessage = document.getElementById('hiddenMessage');
+            
+            if (secretMessage.toLowerCase() === SECRET_CODE.toLowerCase()) {
+                // Show hidden message with effects
+                hiddenMessage.style.display = 'block';
+                
+                // Play magical sound
+                playMagicSound();
+                
+                // Add celebration effect
+                celebrate();
+                
+                // Update secret message input
+                document.getElementById('secretMessage').value = "❤️ Iheb + Zaineb = Forever ❤️";
+                document.getElementById('secretMessage').style.color = "#ff00ff";
+                document.getElementById('secretMessage').style.borderColor = "#ff00ff";
+                
+                // Add special message to terminal
+                setTimeout(() => {
+                    const specialMsg = document.createElement('div');
+                    specialMsg.innerHTML = `<div style="color:#ff66ff; margin-top:10px;">> ✨ Secret combination discovered: Iheb + Zaineb = Perfect Match ✨</div>`;
+                    document.getElementById('messages-container').appendChild(specialMsg);
+                }, 1000);
+                
+            } else if (secretMessage !== "") {
+                // Wrong code
+                document.getElementById('secretMessage').style.borderColor = "#ff3366";
+                document.getElementById('secretMessage').style.color = "#ff3366";
+                setTimeout(() => {
+                    document.getElementById('secretMessage').style.borderColor = "#00ff00";
+                    document.getElementById('secretMessage').style.color = "#00ff00";
+                }, 1000);
+                playErrorSound();
+            }
+        }
+        
+        function celebrate() {
+            // Create floating hearts
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createFloatingHeart();
+                }, i * 100);
+            }
+            
+            // Change background color temporarily
+            const originalColor = document.getElementById('terminal').style.backgroundColor;
+            document.getElementById('terminal').style.backgroundColor = '#1a0033';
+            
+            setTimeout(() => {
+                document.getElementById('terminal').style.backgroundColor = originalColor;
+            }, 3000);
+        }
+        
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'fixed';
+            heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.color = ['#ff3366', '#ff00ff', '#ff9900', '#00ffff'][Math.floor(Math.random() * 4)];
+            heart.style.pointerEvents = 'none';
+            heart.style.zIndex = '9999';
+            heart.style.opacity = '0.9';
+            
+            document.body.appendChild(heart);
+            
+            // Animate heart floating up
+            const duration = Math.random() * 3000 + 2000;
+            heart.animate([
+                { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                { transform: `translateY(-${Math.random() * 300 + 200}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+            ], {
+                duration: duration,
+                easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+            });
+            
+            // Remove heart after animation
+            setTimeout(() => {
+                heart.remove();
+            }, duration);
+        }
+        
+        function playAccessSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                // Audio context not supported
+            }
+        }
+        
+        function playErrorSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(392, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(349.23, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                // Audio context not supported
+            }
+        }
+        
+        function playMagicSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Create multiple oscillators for magical sound
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(523.25 + (i * 100), audioContext.currentTime);
+                        
+                        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 1);
+                    }, i * 200);
+                }
+            } catch (e) {
+                // Audio context not supported
+            }
+        }
+        
+        function logout() {
+            // Reset everything and show login screen
+            document.getElementById('terminal').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('loginScreen').style.borderColor = '#00ff00';
+            document.getElementById('loginScreen').style.boxShadow = '0 0 30px rgba(0, 255, 0, 0.3)';
+            
+            // Clear inputs
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('secretMessage').value = '';
+            document.getElementById('errorMessage').textContent = '';
+            
+            // Reset secret message styling
+            document.getElementById('secretMessage').style.color = '#00ff00';
+            document.getElementById('secretMessage').style.borderColor = '#00ff00';
+            
+            // Hide hidden message
+            document.getElementById('hiddenMessage').style.display = 'none';
+            
+            // Reset messages container
+            document.getElementById('messages-container').innerHTML = '';
+            
+            // Refocus on username
+            setTimeout(() => {
+                document.getElementById('username').focus();
+            }, 100);
+        }
+        
+        // Allow pressing Enter to login and check secret message
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+        
+        document.getElementById('secretMessage').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkSecretMessage();
+            }
+        });
+        
+        // Auto-focus username on load
+        window.onload = function() {
+            document.getElementById('username').focus();
+        };
+        
+        const loveMessages = [
+            {lang: "ENGLISH", msg: "I love you, Zaineb Abdelli"},
+            {lang: "FRENCH", msg: "Je t'aime, Zaineb Abdelli"},
+            {lang: "ARABIC", msg: "أحبك، زينب العبدلي"},
+            {lang: "SPANISH", msg: "Te amo, Zaineb Abdelli"},
+            {lang: "ITALIAN", msg: "Ti amo, Zaineb Abdelli"},
+            {lang: "GERMAN", msg: "Ich liebe dich, Zaineb Abdelli"},
+            {lang: "JAPANESE", msg: "愛してる、ザインブ・アブデリ"},
+            {lang: "KOREAN", msg: "사랑해, 자이네브 압델리"},
+            {lang: "RUSSIAN", msg: "Я тебя люблю, Заинеб Абделли"},
+            {lang: "CHINESE", msg: "我爱你，扎因卜·阿卜杜利"},
+            {lang: "TURKISH", msg: "Seni seviyorum, Zaineb Abdelli"},
+            {lang: "PORTUGUESE", msg: "Eu te amo, Zaineb Abdelli"},
+            {lang: "HINDI", msg: "मैं तुमसे प्यार करता हूँ, ज़ैनेब अब्देल्ली"},
+            {lang: "PERSIAN", msg: "دوستت دارم، زینب عبدلی"},
+            {lang: "SWEDISH", msg: "Jag älskar dig, Zaineb Abdelli"},
+            {lang: "GREEK", msg: "Σ'αγαπώ, Ζαϊνέμπ Αμπντέλλη"},
+            {lang: "DUTCH", msg: "Ik hou van je, Zaineb Abdelli"},
+            {lang: "POLISH", msg: "Kocham Cię, Zaineb Abdelli"},
+            {lang: "TUNISIAN ARABIC", msg: "Nhebek, Zaineb Abdelli ❤️"},
+            {lang: "IHEB + ZAINEB", msg: "The perfect combination forever ❤️"}
+        ];
+        
+        function displayMessages() {
+            const container = document.getElementById('messages-container');
+            let delay = 0;
+            
+            loveMessages.forEach((item, index) => {
+                setTimeout(() => {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message-line';
+                    messageDiv.style.animationDelay = `${delay/1000}s`;
+                    
+                    // Special styling for the last message
+                    if (item.lang === "IHEB + ZAINEB") {
+                        messageDiv.style.color = "#ff00ff";
+                        messageDiv.style.borderBottom = "2px solid #ff00ff";
+                    }
+                    
+                    messageDiv.innerHTML = `
+                        <span class="lang">[${String(index+1).padStart(2, '0')}] ${item.lang}</span>
+                        <span class="message">:: ${item.msg}</span>
+                    `;
+                    
+                    container.appendChild(messageDiv);
+                    
+                    // Add a blinking cursor effect on last message
+                    if (index === loveMessages.length - 1) {
+                        setTimeout(() => {
+                            const cursor = document.createElement('span');
+                            cursor.className = 'cursor';
+                            cursor.style.marginLeft = '5px';
+                            messageDiv.appendChild(cursor);
+                            
+                            // Add special Nhebek explanation
+                            const explanation = document.createElement('div');
+                            explanation.innerHTML = `<div style="margin-top:10px; color:#ff00ff">> SPECIAL NOTE: "Nhebek" is Tunisian Arabic for "I love you" - the most beautiful word ❤️</div>`;
+                            container.appendChild(explanation);
+                        }, 300);
+                    }
+                }, delay);
+                
+                delay += 150; // Faster display
+            });
+            
+            // Add final system message
+            setTimeout(() => {
+                const finalDiv = document.createElement('div');
+                finalDiv.innerHTML = `<br><div>> <span class="heart">❤️</span> All languages decrypted. Core message delivered to Zaineb. <span class="heart">❤️</span></div>`;
+                container.appendChild(finalDiv);
+                
+                // Add hint about secret message
+                setTimeout(() => {
+                    const hintDiv = document.createElement('div');
+                    hintDiv.innerHTML = `<div style="color:#00ffff; margin-top:10px;">> Try typing "IhebZaineb" in the secret message box above for a special surprise!</div>`;
+                    container.appendChild(hintDiv);
+                }, 1000);
+            }, delay + 300);
+        }
+        
+        // Make binary code "glitch" occasionally
+        setInterval(() => {
+            if (document.getElementById('terminal').style.display === 'block') {
+                const binary = document.querySelector('.binary');
+                if (Math.random() > 0.7) {
+                    binary.style.color = '#ff3366';
+                    setTimeout(() => {
+                        binary.style.color = '#00ff00';
+                    }, 100);
+                }
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
